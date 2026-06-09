@@ -1,0 +1,49 @@
+name: Publish Projects
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'projects/**'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Validate project metadata
+        run: node scripts/validate-projects.js
+      
+      - name: Generate project index
+        run: node scripts/generate-index.js
+      
+      - name: Upload to Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: muhammad-affan-video-editing
+        run: node scripts/upload-to-r2.js
+      
+      - name: Trigger deployment
+        if: success()
+        run: |
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"name":"muhammad-affan-video-editing"}' \
+            https://api.vercel.com/v1/integrations/deploy

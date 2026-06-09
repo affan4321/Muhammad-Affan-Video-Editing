@@ -1,0 +1,41 @@
+{
+  "title": "Nike Campaign Video",
+  "slug": "nike-campaign",
+  "category": "Video Editing",
+  "tags": ["Sports", "Commercial", "Brand", "High Energy"],
+  "year": 2024,
+  "description": "A high-energy promotional video for Nike's latest athletic campaign, featuring dynamic editing and motion graphics.",
+  "brief": "Nike needed an engaging promotional video to showcase their new athletic wear line. The goal was to create a visually stunning piece that would resonate with athletes and fitness enthusiasts.",
+  "process": [
+    "Analyzed brand guidelines and campaign objectives",
+    "Created storyboard and shot list",
+    "Edited raw footage with dynamic transitions",
+    "Added motion graphics and text overlays",
+    "Color graded for cinematic look",
+    "Sound design and music synchronization",
+    "Final export in multiple formats for various platforms"
+  ],
+  "deliverables": [
+    "30-second social media cut",
+    "60-second web version",
+    "15-second teaser",
+    "Vertical format for TikTok/Reels",
+    "Brand assets package"
+  ],
+  "featured": true,
+  "cover": "cover.webp",
+  "thumbnail": "thumbnail.webp",
+  "gallery": [
+    "01.webp",
+    "02.webp",
+    "03.webp",
+    "04.webp",
+    "05.webp",
+    "06.webp"
+  ],
+  "videos": {
+    "preview": "preview.mp4",
+    "showcase": "showcase.mp4"
+  },
+  "relatedProjects": ["adidas-motion", "reebok-branding"]
+}
