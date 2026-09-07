@@ -1,27 +1,27 @@
 import { Project } from '@/types/project';
-
-const ASSET_BASE_URL = 'https://videoassets.smaffan.com/projects';
+import { getDirectDownloadUrl, getDriveVideoUrl, getDriveThumbnailUrl } from './google-drive';
 
 export async function getAllProjects(): Promise<Project[]> {
-  try {
-    // Try to fetch from Cloudflare R2 first
-    const response = await fetch(`${ASSET_BASE_URL}/index.json`, {
-      // @ts-ignore - Next.js extends fetch with next option
-      next: { revalidate: 3600 }, // Revalidate every hour
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      return data.projects || [];
-    }
-  } catch (error) {
-    console.error('Error fetching projects from R2, using local data:', error);
-  }
-
-  // Fallback to local projects data
+  // Use local projects data only
   try {
     const localProjects = await import('@/projects/index.json');
-    return localProjects.default.projects as Project[] || [];
+    const projects = localProjects.default.projects as Project[] || [];
+    
+    // Convert Drive file IDs to direct URLs
+    return projects.map(project => ({
+      ...project,
+      cover: project.cover.startsWith('http') ? project.cover : getDriveThumbnailUrl(project.cover),
+      thumbnail: project.thumbnail.startsWith('http') ? project.thumbnail : getDriveThumbnailUrl(project.thumbnail),
+      gallery: project.gallery.map(img => img.startsWith('http') ? img : getDriveThumbnailUrl(img)),
+      videos: project.videos ? {
+        preview: project.videos.preview && project.videos.preview.startsWith('http') 
+          ? project.videos.preview 
+          : (project.videos.preview ? getDriveVideoUrl(project.videos.preview) : ''),
+        showcase: project.videos.showcase && project.videos.showcase.startsWith('http')
+          ? project.videos.showcase
+          : (project.videos.showcase ? getDriveVideoUrl(project.videos.showcase) : ''),
+      } : undefined,
+    }));
   } catch (error) {
     console.error('Error loading local projects:', error);
     return [];
@@ -29,21 +29,8 @@ export async function getAllProjects(): Promise<Project[]> {
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  try {
-    const response = await fetch(`${ASSET_BASE_URL}/${slug}/project.json`, {
-      // @ts-ignore - Next.js extends fetch with next option
-      next: { revalidate: 3600 },
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching project:', error);
-    return null;
-  }
+  const allProjects = await getAllProjects();
+  return allProjects.find((project) => project.slug === slug) || null;
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
@@ -54,10 +41,6 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 export async function getProjectsByCategory(category: string): Promise<Project[]> {
   const allProjects = await getAllProjects();
   return allProjects.filter((project) => project.category === category);
-}
-
-export function getProjectAssetUrl(projectSlug: string, assetPath: string): string {
-  return `${ASSET_BASE_URL}/${projectSlug}/${assetPath}`;
 }
 
 export function searchProjects(projects: Project[], query: string): Project[] {
