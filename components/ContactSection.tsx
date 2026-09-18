@@ -154,11 +154,6 @@ export default function ContactSection() {
               <h3 className="text-2xl font-bold mb-4">Professional Profiles</h3>
               <div className="space-y-3">
                 <ProfileLink
-                  platform="LinkedIn"
-                  href="https://www.linkedin.com/in/sheikhmuhammadaffan/"
-                  username="@sheikhmuhammadaffan"
-                />
-                <ProfileLink
                   platform="Instagram"
                   href="https://www.instagram.com/smaffan92/"
                   username="@smaffan92"
